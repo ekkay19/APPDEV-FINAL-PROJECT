@@ -430,6 +430,54 @@ function renderMemories() {
     if ($('#memorySavedSection')) $('#memorySavedSection').hidden = !memories.length;
 }
 
+function renderTripRecommendations(memory) {
+    const section = $('#memoryRecommendations');
+    const grid = $('#memoryRecommendationGrid');
+    if (!section || !grid || !Array.isArray(places) || !places.length) return;
+
+    const text = ((memory.title || '') + ' ' + (memory.text || '')).toLowerCase();
+    const categoryHints = [
+        { terms: ['beach', 'sea', 'ocean', 'surf', 'swim', 'island', 'sand', 'coast'], category: 'Beaches' },
+        { terms: ['waterfall', 'falls', 'river', 'spring', 'creek', 'nature', 'forest'], category: 'Waterfalls' },
+        { terms: ['mountain', 'hike', 'hiking', 'trek', 'climb', 'peak', 'summit'], category: 'Mountains' },
+        { terms: ['church', 'heritage', 'history', 'historic', 'religious', 'shrine', 'parish'], category: 'Churches' },
+        { terms: ['camp', 'camping', 'glamping', 'resort', 'stay', 'hotel', 'rural'], category: 'Resorts & Campsites' },
+        { terms: ['tourist', 'landmark', 'monument', 'museum', 'park', 'attraction'], category: 'Tourist Attractions' }
+    ];
+
+    let hintedCategories = [];
+    categoryHints.forEach(hint => {
+        if (hint.terms.some(term => text.includes(term))) hintedCategories.push(hint.category);
+    });
+
+    const scored = places.map(place => {
+        const haystack = (place.name + ' ' + place.place + ' ' + place.category + ' ' + place.description).toLowerCase();
+        let score = 0;
+        if (hintedCategories.includes(place.category)) score += 8;
+        text.split(/\W+/).filter(word => word.length > 3).forEach(word => {
+            if (haystack.includes(word)) score += 2;
+        });
+        if (place.place && text.includes(place.place.toLowerCase())) score += 10;
+        if (place.name && text.includes(place.name.toLowerCase())) score += 10;
+        if (itinerary.some(entry => entry.name === place.name)) score -= 4;
+        if (favorites.includes(place.name)) score -= 1;
+        return { place, score };
+    }).sort((a, b) => b.score - a.score);
+
+    const recommendations = scored.slice(0, 3).map(item => item.place);
+    grid.innerHTML = recommendations.map(card).join('');
+    section.hidden = false;
+
+    const reason = $('#memoryRecommendationReason');
+    if (reason) {
+        const categoryLabel = hintedCategories.length ? hintedCategories[0].toLowerCase() : 'places';
+        reason.textContent = hintedCategories.length
+            ? 'We found these ' + categoryLabel + ' based on the moments in your memory.'
+            : 'Based on your note, these nearby destinations could make a great next trip.';
+    }
+    section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 function renderBadges() {
 const planned = itinerary.map(entry => places.find(place => place.name === entry.name)).filter(Boolean);
 
@@ -973,6 +1021,7 @@ resetMemoryForm();
 renderMemoryCalendar();
 refresh();
 toast(wasEditing ? 'Your memory has been updated' : 'Your memory has been saved');
+renderTripRecommendations(updatedMemory);
 });
 function resetMemoryForm() {
 editingMemory = null;
@@ -993,6 +1042,10 @@ if ($('#cancelMemoryEdit')) $('#cancelMemoryEdit').hidden = true;
 $('#cancelMemoryEdit')?.addEventListener('click', () => {
 resetMemoryForm();
 renderMemoryCalendar();
+});
+$('#closeMemoryRecommendations')?.addEventListener('click', () => {
+const recommendations = $('#memoryRecommendations');
+if (recommendations) recommendations.hidden = true;
 });
 if ($('#editName')) {
     $('#editName').onclick = () => {

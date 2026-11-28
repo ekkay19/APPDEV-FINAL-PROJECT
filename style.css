@@ -3823,6 +3823,12 @@ body.more-open{
     }
 }
 
+@media(max-width:760px){
+    .memory-recommendation-grid{
+        grid-template-columns:1fr
+    }
+}
+
 .memory-list{
     min-width:0
 }
@@ -3850,6 +3856,52 @@ body.more-open{
 
 .memory-saved-section .memory-list{
     grid-template-columns:repeat(auto-fill,minmax(240px,1fr))
+}
+
+.memory-recommendations{
+    width:100%;
+    max-width:1080px;
+    margin:26px auto 0;
+    padding:20px;
+    border-radius:14px;
+    background:#ffffff12;
+    color:#fff
+}
+
+.memory-recommendations-heading{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:14px
+}
+
+.memory-recommendations-heading h2{
+    margin:5px 0 4px;
+    font:800 20px Manrope,sans-serif
+}
+
+.memory-recommendations-heading p{
+    margin:0;
+    color:#d7d1df;
+    font-size:12px
+}
+
+.memory-recommendations-heading button{
+    width:34px;
+    height:34px;
+    flex:none;
+    border:1px solid #ffffff35;
+    border-radius:50%;
+    background:#ffffff12;
+    color:#fff;
+    font-size:22px;
+    line-height:1;
+    cursor:pointer
+}
+
+.memory-recommendation-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))
 }
 
 .memory-card{

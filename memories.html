@@ -100,6 +100,17 @@
             <h2 class="memory-list-title">Saved memories</h2>
             <div class="memory-list" id="memorySavedList"></div>
         </section>
+        <section class="memory-recommendations" id="memoryRecommendations" hidden aria-live="polite">
+            <div class="memory-recommendations-heading">
+                <div>
+                    <span class="eyebrow muted">INSPIRED BY YOUR MEMORY</span>
+                    <h2>Trips you might enjoy</h2>
+                    <p id="memoryRecommendationReason">Recommended places from your recent experience.</p>
+                </div>
+                <button type="button" id="closeMemoryRecommendations" aria-label="Close trip recommendations">×</button>
+            </div>
+            <div class="destination-grid memory-recommendation-grid" id="memoryRecommendationGrid"></div>
+        </section>
     </div>
     <footer>© 2026 Traventure</footer>
 </section>
@@ -160,6 +171,7 @@
  </div>
  
  <div class="toast" id="toast" aria-live="polite"></div>
+ <script src="destinations.js"></script>
  <script src="app.js"></script>
 </body>
 </html>
