@@ -1,20 +1,64 @@
-
 const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
 function updateAvatar() {
     const savedAvatar = localStorage.getItem('tv-avatar');
-    if (!savedAvatar) return;
+    if (savedAvatar) {
+        const profileImg = $('#profileAvatar');
+        if (profileImg) profileImg.src = savedAvatar;
 
-    const profileImg = $('#profileAvatar');
-    if (profileImg) profileImg.src = savedAvatar;
-
-    $$('.topbar a[href*="profile"] img, .topbar a[aria-label*="Profile"] img, .topbar img[src*="avatar_profile"]').forEach(img => {
-        img.src = savedAvatar;
-    });
+        $$('.topbar a[href*="profile"] img, .topbar a[aria-label*="Profile"] img, .topbar img[src*="avatar_profile"]').forEach(img => {
+            img.src = savedAvatar;
+        });
+    }
 
     $$('[data-preset-avatar]').forEach(btn => {
+        const achievementId = btn.dataset.avatarAchievement;
+        const reward = achievementId ? achievementRewards[achievementId] : null;
+        if (reward) {
+            btn.dataset.presetAvatar = reward.avatar;
+            const image = btn.querySelector('img');
+            if (image) image.src = reward.avatar;
+        }
+        const unlocked = !achievementId || unlockedAchievementIds.includes(achievementId);
+        btn.disabled = !unlocked;
+        btn.classList.toggle('locked', !unlocked);
+        if (achievementId && !unlocked) {
+            btn.title = 'Unlock the ' + (reward?.title || 'achievement') + ' achievement to use this avatar';
+        } else if (achievementId) {
+            btn.title = btn.dataset.avatarTitle || 'Use this achievement avatar';
+        }
         btn.classList.toggle('active', btn.dataset.presetAvatar === savedAvatar);
     });
 }
+
+// SIDEBAR
+  const sidebar = document.getElementById('sidebar');
+  const mainContent = document.getElementById('main-content');
+  const toggleBtn = document.getElementById('toggle-btn');
+
+  function setSidebarCollapsed(isCollapsed) {
+    if (!sidebar || !toggleBtn) return;
+    sidebar.classList.toggle('collapsed', isCollapsed);
+    mainContent?.classList.toggle('expanded', isCollapsed);
+    toggleBtn.classList.toggle('collapsed', isCollapsed);
+    localStorage.setItem('sidebarCollapsed', isCollapsed);
+  }
+
+  if (sidebar && toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const willCollapse = !sidebar.classList.contains('collapsed');
+      setSidebarCollapsed(willCollapse);
+    });
+
+    document.addEventListener('click', (event) => {
+      const isOpen = !sidebar.classList.contains('collapsed');
+      const clickedInsideSidebar = sidebar.contains(event.target);
+      const clickedToggleBtn = toggleBtn.contains(event.target);
+
+      if (isOpen && !clickedInsideSidebar && !clickedToggleBtn) {
+        setSidebarCollapsed(true);
+      }
+    });
+  }
 
 const places = window.DESTINATIONS || new Array();
 let favorites = JSON.parse(localStorage.getItem('tv-favorites') || '[]');
@@ -23,10 +67,28 @@ itinerary = itinerary.map(entry => typeof entry === 'string' ? { name: entry, da
     .filter(entry => entry && typeof entry.name === 'string');
 let memories = JSON.parse(localStorage.getItem('tv-memories') || '[]');
 let traveler = localStorage.getItem('tv-name') || 'Traveler', currentPlace = null, currentPage = 'home', homeCategory = 'All';
-let memoryDate = new Date(), memoryPhoto = '';
+let memoryDate = new Date(), memoryPhoto = '', editingMemory = null;
+let generatedItinerary = [];
 let readNotificationKeys = JSON.parse(localStorage.getItem('tv-notifications-read') || '[]');
 if (!Array.isArray(readNotificationKeys)) readNotificationKeys = [];
 readNotificationKeys = readNotificationKeys.filter(key => typeof key === 'string');
+const achievementRewards = {
+    welcome: { title: 'Welcome traveller', avatar: 'assets/compass.png', avatarName: 'Compass explorer' },
+    'first-attraction': { title: 'First day as a traveller', avatar: 'assets/jellyfish.png', avatarName: 'Attraction explorer' },
+    'note-taker': { title: 'Note taker', avatar: 'assets/Pinwheel.gif', avatarName: 'Memory keeper' },
+    mountains: { title: 'High and above', avatar: 'assets/cloud.png', avatarName: 'Mountain explorer' },
+    beaches: { title: 'Loving the heat', avatar: 'assets/hat.png', avatarName: 'Beach lover' },
+    churches: { title: 'Historian', avatar: 'assets/bag.png', avatarName: 'History explorer' }
+};
+let unlockedAchievementIds = JSON.parse(localStorage.getItem('tv-achievements-unlocked') || '[]');
+if (!Array.isArray(unlockedAchievementIds)) unlockedAchievementIds = [];
+unlockedAchievementIds = unlockedAchievementIds.filter(id => Object.prototype.hasOwnProperty.call(achievementRewards, id));
+let achievementNotifications = JSON.parse(localStorage.getItem('tv-achievement-notifications') || '[]');
+if (!Array.isArray(achievementNotifications)) achievementNotifications = [];
+achievementNotifications = achievementNotifications.filter(notification =>
+    notification && typeof notification.id === 'string' &&
+    Object.prototype.hasOwnProperty.call(achievementRewards, notification.achievementId)
+);
 
 const save = () => {
     localStorage.setItem('tv-favorites', JSON.stringify(favorites));
@@ -64,6 +126,8 @@ const safe = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;
         localStorage.setItem('tv-name', traveler);
         nameScreen.hidden = true;
         landingScreen.hidden = false;
+        renderBadges();
+        updateCounts();
     });
 
     if (nameInput) {
@@ -119,12 +183,13 @@ function updateCounts() {
         readNotificationKeys = retainedReadKeys;
         localStorage.setItem('tv-notifications-read', JSON.stringify(readNotificationKeys));
     }
-    const unreadCount = upcomingPlans.filter(plan => !readNotificationKeys.includes(plan.key)).length;
+    const unreadCount = upcomingPlans.filter(plan => !readNotificationKeys.includes(plan.key)).length +
+        achievementNotifications.filter(notification => !notification.read).length;
     const notificationBadge = $('.notification-count');
     if (notificationBadge) {
         notificationBadge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
         notificationBadge.hidden = unreadCount === 0;
-        notificationBadge.setAttribute('aria-label', unreadCount + ' unread plan notification' + (unreadCount === 1 ? '' : 's'));
+        notificationBadge.setAttribute('aria-label', unreadCount + ' unread notification' + (unreadCount === 1 ? '' : 's'));
     }
     if ($('#profileFav')) $('#profileFav').textContent = favorites.length;
     if ($('#profileMem')) $('#profileMem').textContent = memories.length;
@@ -314,12 +379,18 @@ function renderMemoryCalendar() {
     }
     if (!yearSelect.options.length) {
         const year = new Date().getFullYear();
-        for (let value = year - 10; value <= year + 10; value++) {
+        for (let value = Math.min(year - 10, memoryDate.getFullYear()); value <= Math.max(year + 10, memoryDate.getFullYear()); value++) {
             const option = document.createElement('option');
             option.value = String(value);
             option.textContent = String(value);
             yearSelect.append(option);
         }
+    }
+    if (!Array.from(yearSelect.options).some(option => Number(option.value) === memoryDate.getFullYear())) {
+        const option = document.createElement('option');
+        option.value = String(memoryDate.getFullYear());
+        option.textContent = String(memoryDate.getFullYear());
+        yearSelect.append(option);
     }
     monthSelect.value = String(memoryDate.getMonth());
     yearSelect.value = String(memoryDate.getFullYear());
@@ -337,39 +408,120 @@ function renderMemoryCalendar() {
 
 function renderMemories() {
     if (!$('#memorySavedList')) return;
-    const items = memories.map(m => {
-        const title = m.title ? ('<h3>' + safe(m.title) + '</h3>') : '',
-            text = m.text ? ('<p>' + safe(m.text) + '</p>') : '',
-            photo = typeof m.photo === 'string' && m.photo.startsWith('data:image/') ? ('') : '',
-time = m.savedAt ? (' · ' + safe(new Date(m.savedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) + '') : '';
-return '' + photo + '' + title + text + '' + safe(m.date || '') + time + '';
-}).join('');
-$('#memorySavedList').innerHTML = items;
-if ($('#memorySavedSection')) $('#memorySavedSection').hidden = !memories.length;
+    $('#memorySavedList').innerHTML = memories.map((memory, index) => {
+        const title = memory.title || memory.text || 'Untitled memory',
+            photo = typeof memory.photo === 'string' && memory.photo.startsWith('data:image/')
+                ? memory.photo
+                : 'assets/traventure-logo.png',
+            savedTime = memory.savedAt
+                ? new Date(memory.savedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+                : '',
+            date = (memory.date || '') + (savedTime ? ' · ' + savedTime : '');
+        return '<article class="memory-card" tabindex="0" aria-label="Saved memory: ' + safe(title) + '">' +
+            '<div class="memory-image"><img src="' + safe(photo) + '" alt="' + safe(title) + '"></div>' +
+            '<div class="memory-desc"><h3>' + safe(title) + '</h3>' +
+            (memory.text ? '<p>' + safe(memory.text) + '</p>' : '') +
+            '<small>' + safe(date) + '</small></div>' +
+            '<div class="memory-card-actions" aria-label="Actions for ' + safe(title) + '">' +
+            '<button class="memoryDelete" type="button" data-memory-delete="' + index + '">Delete</button>' +
+            '<button class="memoryEdit" type="button" data-memory-edit="' + index + '">Edit</button>' +
+            '</div></article>';
+    }).join('');
+    if ($('#memorySavedSection')) $('#memorySavedSection').hidden = !memories.length;
 }
+
 function renderBadges() {
-if (!$('#badgeGrid')) return;
 const planned = itinerary.map(entry => places.find(place => place.name === entry.name)).filter(Boolean);
-const milestones = [
-{ name: 'Welcome traveller', description: 'Explore the app', image: 'compass.png', unlocked: Boolean(localStorage.getItem('tv-name')) },
-{ name: 'First day as a traveller', description: 'Add one tourist attraction to your itinerary', image: 'achievements.png', unlocked: planned.some(place => place.category === 'Tourist Attractions') },
-{ name: 'Note taker', description: 'Create 5 travel notes', image: 'quill.png', unlocked: memories.length >= 5 },
-{ name: 'High and above', description: 'Add 2 mountains to your itinerary', image: 'cloud.png', unlocked: planned.filter(place => place.category === 'Mountains').length >= 2 },
-{ name: 'Loving the heat', description: 'Add 5 beaches to your itinerary', image: 'hat.png', unlocked: planned.filter(place => place.category === 'Beaches').length >= 5 },
-{ name: 'Historian', description: 'Add 3 churches to your itinerary', image: 'bag.png', unlocked: planned.filter(place => place.category === 'Churches').length >= 3 }
-];
-$('#badgeGrid').innerHTML = milestones.map(m => '' + safe(m.name) + '' + safe(m.description) + '').join('');
+
+const unlockedById = {
+    welcome: Boolean(localStorage.getItem('tv-name')),
+    'first-attraction': planned.some(place => place.category === 'Tourist Attractions'),
+    'note-taker': memories.length >= 5,
+    mountains: planned.filter(place => place.category === 'Mountains').length >= 2,
+    beaches: planned.filter(place => place.category === 'Beaches').length >= 5,
+    churches: planned.filter(place => place.category === 'Churches').length >= 3
+};
+const unlockedIds = Object.keys(achievementRewards).filter(id =>
+    Boolean(unlockedById[id]) || unlockedAchievementIds.includes(id)
+);
+const newlyUnlocked = unlockedIds.filter(id => !unlockedAchievementIds.includes(id));
+if (newlyUnlocked.length) {
+    newlyUnlocked.forEach(id => {
+        const reward = achievementRewards[id];
+        if (!achievementNotifications.some(notification => notification.id === 'achievement-' + id)) {
+            achievementNotifications.push({
+                id: 'achievement-' + id,
+                achievementId: id,
+                title: 'Achievement unlocked: ' + reward.title,
+                message: 'You earned the ' + reward.avatarName + ' avatar. Open your profile to use it.',
+                createdAt: new Date().toISOString(),
+                read: false
+            });
+        }
+    });
+    unlockedAchievementIds = Array.from(new Set(unlockedAchievementIds.concat(newlyUnlocked)));
+    localStorage.setItem('tv-achievements-unlocked', JSON.stringify(unlockedAchievementIds));
+    localStorage.setItem('tv-achievement-notifications', JSON.stringify(achievementNotifications));
+}
+if ($('#badgeGrid')) {
+    $$('[data-achievement]').forEach(card => {
+        const achievementId = card.dataset.achievement;
+        const unlocked = unlockedIds.includes(achievementId);
+        const link = card.querySelector('[data-achievement-avatar-link]');
+        card.classList.toggle('unlocked', unlocked);
+        card.classList.toggle('locked', !unlocked);
+        if (link) {
+            link.hidden = !unlocked;
+            link.href = 'profile.html?avatar=' + encodeURIComponent(achievementId) + '#avatars';
+        }
+    });
+}
+updateAvatar();
+}
+
+function renderNotifications() {
+    const list = $('#notificationList');
+    if (!list) return;
+    const upcomingPlans = getUpcomingPlanGroups();
+    const entries = achievementNotifications.map(notification => ({
+        title: notification.title,
+        message: notification.message,
+        createdAt: notification.createdAt,
+        href: 'profile.html?avatar=' + encodeURIComponent(notification.achievementId) + '#avatars',
+        kind: 'achievement'
+    })).concat(upcomingPlans.map(plan => ({
+        title: 'Upcoming trip: ' + formatTripDate(plan.date),
+        message: plan.entries.map(entry => entry.name).join(', '),
+        createdAt: new Date(plan.date + 'T00:00:00').toISOString(),
+        href: 'schedule.html',
+        kind: 'plan'
+    }))).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    achievementNotifications = achievementNotifications.map(notification => ({ ...notification, read: true }));
+    readNotificationKeys = Array.from(new Set(readNotificationKeys.concat(upcomingPlans.map(plan => plan.key))));
+    localStorage.setItem('tv-achievement-notifications', JSON.stringify(achievementNotifications));
+    localStorage.setItem('tv-notifications-read', JSON.stringify(readNotificationKeys));
+    list.innerHTML = entries.map(entry =>
+        '<article class="notification-card ' + entry.kind + '">' +
+        '<span class="notification-kind">' + (entry.kind === 'achievement' ? 'Achievement' : 'Trip reminder') + '</span>' +
+        '<h2>' + safe(entry.title) + '</h2><p>' + safe(entry.message) + '</p>' +
+        '<small>' + safe(new Date(entry.createdAt).toLocaleString()) + '</small>' +
+        '<a href="' + safe(entry.href) + '">Open ' + (entry.kind === 'achievement' ? 'avatar profile' : 'itinerary') + ' ↗</a>' +
+        '</article>'
+    ).join('');
+    if ($('#notificationsEmpty')) $('#notificationsEmpty').hidden = entries.length > 0;
+    updateCounts();
 }
 function refresh() {
 save();
-updateCounts();
 renderFavorites();
 renderTrip();
 renderMemories();
 renderBadges();
+updateCounts();
 renderAll();
 renderTripPrep();
 renderUpcomingPlans();
+renderNotifications();
 renderTripBudget();
 }
 function openMore() {
@@ -384,6 +536,10 @@ $('#closeMore')?.focus();
 function closeMore() {
 const modal = $('#moreModal');
 if (!modal || modal.hidden) return;
+if (window.location.pathname.toLowerCase().endsWith('more.html')) {
+    window.location.href = 'home.html';
+    return;
+}
 modal.hidden = true;
 document.body.classList.remove('more-open');
 $('#moreTrigger')?.setAttribute('aria-expanded', 'false');
@@ -391,6 +547,11 @@ $$('.top-nav .nav-link[data-page]').forEach(link => link.classList.toggle('activ
 }
 function navigate(page) {
 if (page === 'more') { openMore(); return; }
+const pageFiles = { favorites: 'favplaces.html', memories: 'memories.html', achievements: 'achievements.html' };
+if (!$('#page-' + page) && pageFiles[page]) {
+    window.location.href = pageFiles[page];
+    return;
+}
 currentPage = page;
 closeMore();
 $$('.page').forEach(x => x.classList.toggle('active', x.id === 'page-' + page));
@@ -631,6 +792,51 @@ memoryDate = new Date(parts[0], parts[1] - 1, parts[2]);
 renderMemoryCalendar();
 return;
 }
+let deleteMemory = e.target.closest('[data-memory-delete]');
+if (deleteMemory) {
+    const index = Number(deleteMemory.dataset.memoryDelete);
+    const memory = memories[index];
+    if (!memory) return;
+    if (!window.confirm('Delete "' + (memory.title || 'this memory') + '"? This cannot be undone.')) return;
+    if (editingMemory === memory) {
+        resetMemoryForm();
+        renderMemoryCalendar();
+    }
+    memories.splice(index, 1);
+    refresh();
+    toast('Memory deleted');
+    return;
+}
+let editMemory = e.target.closest('[data-memory-edit]');
+if (editMemory) {
+    const memory = memories[Number(editMemory.dataset.memoryEdit)];
+    if (!memory) return;
+    editingMemory = memory;
+    $('#memoryTitle').value = memory.title || '';
+    $('#memoryText').value = memory.text || '';
+    memoryPhoto = typeof memory.photo === 'string' && memory.photo.startsWith('data:image/') ? memory.photo : '';
+    if (memoryPhoto) {
+        $('#memoryPhotoPreview').src = memoryPhoto;
+        $('#memoryPhotoPreview').hidden = false;
+        $('#memoryPhotoPlaceholder').hidden = true;
+    } else {
+        $('#memoryPhotoPreview').src = '';
+        $('#memoryPhotoPreview').hidden = true;
+        $('#memoryPhotoPlaceholder').hidden = false;
+    }
+    const dateParts = typeof memory.dateKey === 'string' ? memory.dateKey.split('-').map(Number) : [];
+    const parsedDate = dateParts.length === 3 && dateParts.every(Number.isFinite)
+        ? new Date(dateParts[0], dateParts[1] - 1, dateParts[2])
+        : new Date(memory.date);
+    memoryDate = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    renderMemoryCalendar();
+    $('#memoryFormTitle').textContent = 'Edit travel memory';
+    $('#saveMemory').innerHTML = 'Update memory <span>↗</span>';
+    $('#cancelMemoryEdit').hidden = false;
+    $('#memoryForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#memoryTitle').focus();
+    return;
+}
 let fav = e.target.closest('[data-fav]');
 if (fav) {
 toggleFavorite(fav.dataset.fav);
@@ -749,14 +955,27 @@ $('#memoryForm')?.addEventListener('submit', e => {
 e.preventDefault();
 const title = $('#memoryTitle')?.value.trim() || '', text = $('#memoryText')?.value.trim() || '';
 if (!title && !text) { toast('Add a title or experience before saving'); return; }
-memories.unshift({
+const wasEditing = Boolean(editingMemory);
+const updatedMemory = {
 title: title || text.slice(0, 60),
 text,
 date: formatMemoryDate(memoryDate),
 dateKey: memoryDateKey(memoryDate),
-savedAt: new Date().toISOString(),
+savedAt: editingMemory ? editingMemory.savedAt || new Date().toISOString() : new Date().toISOString(),
 ...(memoryPhoto ? { photo: memoryPhoto } : {})
+};
+if (editingMemory) {
+const index = memories.indexOf(editingMemory);
+if (index !== -1) memories[index] = updatedMemory;
+else memories.unshift(updatedMemory);
+} else memories.unshift(updatedMemory);
+resetMemoryForm();
+renderMemoryCalendar();
+refresh();
+toast(wasEditing ? 'Your memory has been updated' : 'Your memory has been saved');
 });
+function resetMemoryForm() {
+editingMemory = null;
 if ($('#memoryTitle')) $('#memoryTitle').value = '';
 if ($('#memoryText')) $('#memoryText').value = '';
 if ($('#memoryPhotoInput')) $('#memoryPhotoInput').value = '';
@@ -767,9 +986,13 @@ $('#memoryPhotoPreview').hidden = true;
 }
 if ($('#memoryPhotoPlaceholder')) $('#memoryPhotoPlaceholder').hidden = false;
 memoryDate = new Date();
+if ($('#memoryFormTitle')) $('#memoryFormTitle').textContent = 'Add a travel memory';
+if ($('#saveMemory')) $('#saveMemory').innerHTML = 'Save memory <span>↗</span>';
+if ($('#cancelMemoryEdit')) $('#cancelMemoryEdit').hidden = true;
+}
+$('#cancelMemoryEdit')?.addEventListener('click', () => {
+resetMemoryForm();
 renderMemoryCalendar();
-refresh();
-toast('Your memory has been saved');
 });
 if ($('#editName')) {
     $('#editName').onclick = () => {
@@ -777,6 +1000,7 @@ if ($('#editName')) {
         if (n && n.trim()) {
             traveler = n.trim().slice(0, 32);
             localStorage.setItem('tv-name', traveler);
+            renderBadges();
             updateCounts();
             toast('Profile name updated');
         }
@@ -790,6 +1014,7 @@ document.addEventListener('click', e => {
 
     const src = presetBtn.dataset.presetAvatar;
     localStorage.setItem('tv-avatar', src);
+    updateAvatar();
     toast('Avatar updated');
 });
 
@@ -878,6 +1103,7 @@ const setTheme = theme => {
 };
 
 setTheme(localStorage.getItem('tv-theme') || 'violet');
+if ($('#moreModal') && !$('#moreTrigger') && window.location.pathname.toLowerCase().endsWith('more.html')) openMore();
 
 document.addEventListener('click', e => {
     const themeBtn = e.target.closest('[data-theme-choice]');
@@ -1104,8 +1330,52 @@ function installTravelAssistant() {
     addMessage('Hi! Tell me what you enjoy or how many days you have, and I can suggest local places or draft a trip plan. Ask me about budgeting too.', 'assistant');
 }
 
+const labels = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'];
+let rating  = 0;
+let hovered = 0;
+
+const stars     = document.querySelectorAll('.star');
+const hiddenRating = document.getElementById('hiddenRating');
+
+if (stars.length) {
+  stars.forEach(star => {
+    star.addEventListener('mouseenter', () => {
+      hovered = parseInt(star.dataset.v);
+      stars.forEach(s => s.classList.toggle('active', parseInt(s.dataset.v) <= hovered));
+    });
+    star.addEventListener('mouseleave', () => {
+      hovered = 0;
+      stars.forEach(s => s.classList.toggle('active', parseInt(s.dataset.v) <= rating));
+      // ratingText.textContent = rating ? labels[rating] : 'Tap to rate';
+    });
+    star.addEventListener('click', () => {
+      rating = parseInt(star.dataset.v);
+      // ratingText.textContent = labels[rating];
+      stars.forEach(s => s.classList.toggle('active', parseInt(s.dataset.v) <= rating));
+      if (hiddenRating) hiddenRating.value = rating;
+    });
+  });
+}
+
+
+// Submit review function
+function submitReview() {
+  if (!rating) { alert('Please select a star rating.'); return; }
+  document.getElementById('form-view').style.display   = 'none';
+  document.getElementById('success-view').style.display = 'block';
+  // Form will automatically be submitted after review is shown
+  document.getElementById('review-form').submit();
+}
+
+
 // 5. INITIALIZE CURRENT PAGE
 
+if (window.location.pathname.toLowerCase().endsWith('memories.html')) {
+    $('#page-memories')?.classList.add('active');
+}
+if (window.location.pathname.toLowerCase().endsWith('achievements.html')) {
+    $('#page-achievements')?.classList.add('active');
+}
 renderMemoryCalendar();
 renderHome();
 renderMap();
@@ -1113,3 +1383,19 @@ renderHotlines();
 refresh();
 updateCounts();
 installTravelAssistant();
+const requestedAvatarId = new URLSearchParams(window.location.search).get('avatar');
+if (requestedAvatarId && unlockedAchievementIds.includes(requestedAvatarId)) {
+    const requestedAvatar = $$('[data-avatar-achievement]').find(button => button.dataset.avatarAchievement === requestedAvatarId);
+    if (requestedAvatar) {
+        requestedAvatar.classList.add('achievement-avatar-highlight');
+        setTimeout(() => {
+            requestedAvatar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            requestedAvatar.focus();
+        }, 0);
+    }
+}
+
+
+
+
+

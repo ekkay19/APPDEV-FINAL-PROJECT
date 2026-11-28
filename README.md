@@ -24,7 +24,6 @@ For best results, use a small local web server (for example, VS Code Live Server
 ## To Add
 - Footer that includes: copyright, terms, contact information, etc.
 - Make the whole destination cards in home clickable
-- Location details that were present in the application.
 - Sidebar
 - 1 additional screen/page that shows the list of notes. Creating notes shall be done after pressing a button in the memories page
 - Log-in card that will pop-up when the user try to create notes.memories, click the heart or set a location to favorite, make itinerary, change theme color.

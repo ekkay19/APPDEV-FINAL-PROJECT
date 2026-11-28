@@ -13,8 +13,7 @@
 <div class="app-shell" id="appShell" hidden>
 <aside class="sidebar">
  <a class="brand" href="home.html" data-page="home">
-    <span class="brand-mark">✦</span><span>traventure<small>YOUR LOCAL ESCAPE</small></span>
-</a>
+    <span class="brand-mark">✦</span><span>traventure<small>YOUR LOCAL ESCAPE</small></span></a>
  <div class="side-label">DISCOVER</div>
 
  <nav>
@@ -41,6 +40,13 @@
 </div>
 -->
 
+<button class="toggle-btn" id="toggle-btn" aria-label="Toggle Sidebar">☰</button>
+<aside id="sidebar" class="collapsed">
+    <nav class="sidenav-links">
+        <a href="review.html">Review</a>
+    </nav>
+</aside>
+
 <main class="main">
     <header class="topbar">
         <a class="top-brand" href="home.html" data-page="home"><img src="assets/traventure-logo.png" alt=""><strong>Traventure</strong></a>
@@ -61,7 +67,7 @@
     </header>
 
     <section id="page-home" class="page active">
-        <div class="browse-heading">
+        <div class="browse-heading heading">
             <h1>Hi, <span id="helloName">Traveler</span>!</h1>
             <p>Discover beautiful places around Camarines Norte.</p>
         </div>
@@ -70,13 +76,13 @@
                 <span aria-hidden="true">⌕</span>
                 <input id="homePlaceSearch" type="search" placeholder="Search places, towns, or experiences..." autocomplete="off">
             </label>
-            <a class="home-filter-button" href="#categoryStrip" aria-label="Jump to category filters" title="Filter by category">
+            <!--<a class="home-filter-button" href="#categoryStrip" aria-label="Jump to category filters" title="Filter by category">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 7h9m4 0h3M4 17h3m4 0h9"></path>
                     <circle cx="15" cy="7" r="2"></circle>
                     <circle cx="9" cy="17" r="2"></circle>
                 </svg>
-            </a>
+            </a>-->
         </div>
         <p class="home-search-count" id="homeSearchCount" aria-live="polite" hidden></p>
         <div class="category-strip" id="categoryStrip">
@@ -90,6 +96,7 @@
             <button class="category-chip" data-category="Resorts & Campsites">Resort/Camp Sites</button>
         </div>
         <div class="destination-grid" id="featuredGrid"></div>
+
         <div class="wide-banner">
             <div>
                 <span class="eyebrow">PLAN IT YOUR WAY</span>
@@ -156,7 +163,7 @@
     </section>
 
 
-    <section id="page-explore" class="page">
+    <!--<section id="page-explore" class="page">
         <div class="page-intro">
             <div class="eyebrow muted">THE PROVINCE IS YOURS TO EXPLORE</div>
             <h1>Discover <em>somewhere new.</em></h1>
@@ -166,7 +173,7 @@
             <label class="search-box">
                 <span>⌕</span>
                 <input id="searchInput" placeholder="Search destinations, towns, or experiences...">
-                <kbd>⌘ K</kbd>
+                <!--<kbd>⌘ K</kbd>--><!--
             </label>
             <select id="categoryFilter">
                 <option>All categories</option>
@@ -185,154 +192,12 @@
         </div>
         <div class="destination-grid all-grid" id="allGrid"></div>
         <footer>© 2026 Traventure <span>Discover Camarines Norte</span></footer>
-    </section>
+    </section>-->
 </main>
-<section id="page-favorites" class="page">
-    <div class="page-intro">
-        <div class="eyebrow muted">YOUR PERSONAL SHORTLIST</div>
-        <h1>Places you <em>love.</em></h1>
-        <p>Your saved destinations, all in one place.</p>
-    </div>
-    <div class="explore-tools favorite-tools">
-        <label class="search-box">⌕ 
-            <input id="favoriteSearch" type="search" placeholder="Search favorite places, towns, or categories..." aria-label="Search favorite places"></label>
-        </div>
-        <p class="favorite-search-count" id="favoriteSearchCount" hidden></p>
-        <div class="destination-grid all-grid" id="favoriteGrid"></div>
-        <div id="favoriteEmpty" class="empty-state">
-            <span>♡</span>
-            <h3>No favorites just yet</h3>
-            <p>Tap the heart on any destination to keep it here.</p>
-            <button class="primary-btn" data-page="explore">Explore places ↗</button>
-        </div>
-    <footer>© 2026 Traventure</footer>
-</section>
-
-<section id="page-memories" class="page">
-    <div id="memoryEditorView" class="memory-editor-view">
-        <div class="page-intro">
-            <div class="eyebrow muted">YOUR JOURNEY, YOUR STORIES</div>
-            <h1>Keep the <em>memories.</em></h1>
-            <p>Save a little note about the places and moments you never want to forget.</p>
-        </div>
-        <div class="memory-layout">
-            <section class="memory-calendar-card">
-                <div class="memory-panel-heading">
-                    <h2>Choose a date</h2>
-                    <p>Select when the memory happened.</p>
-                </div>
-                <div class="memory-calendar" aria-label="Choose a date for your memory">
-                    <div class="memory-calendar-selectors">
-                        <label>
-                            <select id="memoryMonth" aria-label="Month"></select><span aria-hidden="true">⌄</span>
-                        </label>
-                        <label>
-                            <select id="memoryYear" aria-label="Year"></select>
-                            <span aria-hidden="true">⌄</span>
-                        </label>
-                    </div>
-                    <div class="memory-weekdays" aria-hidden="true">
-                        <span>Sun</span>
-                        <span>Mon</span>
-                        <span>Tue</span>
-                        <span>Wed</span>
-                        <span>Thu</span>
-                        <span>Fri</span>
-                        <span>Sat</span>
-                    </div>
-                    <div class="memory-calendar-days" id="memoryCalendarDays"></div>
-                </div>
-            </section>
-            <form class="memory-form" id="memoryForm">
-                <div class="memory-panel-heading">
-                    <h2>Add a travel memory</h2>
-                    <p>Capture the details you want to remember.</p>
-                </div>
-                <label class="memory-field-label" for="memoryTitle">Entry title</label>
-                <input class="memory-title-input" id="memoryTitle" type="text" maxlength="80" placeholder="e.g. A day at Calaguas">
-                <label class="memory-field-label" for="memoryPhotoInput">Photo</label>
-                <label class="memory-photo-upload" for="memoryPhotoInput" aria-label="Choose a photo for this memory">
-                    <input id="memoryPhotoInput" type="file" accept="image/*" hidden>
-                    <span class="memory-photo-placeholder" id="memoryPhotoPlaceholder" aria-hidden="true">
-                        <svg viewBox="0 0 48 48">
-                            <path d="M5 13h14l4 5h20v22H5z"></path>
-                            <path d="M24 24v11m-5.5-5.5h11"></path>
-                        </svg>
-                        <span>Add a photo or browse files</span>
-                    </span>
-                    <img id="memoryPhotoPreview" alt="Selected memory photo" hidden>
-                </label>
-                <label class="memory-field-label" for="memoryText">How was your experience?</label>
-                <textarea id="memoryText" placeholder="Write a note about your trip or experience..."></textarea>
-                <div class="memory-save-row">
-                    <button class="primary-btn" id="saveMemory" type="submit">Save memory <span>↗</span></button>
-                </div>
-            </form>
-        </div>
-        <section class="memory-saved-section" id="memorySavedSection" hidden>
-            <h2 class="memory-list-title">Saved memories</h2>
-            <div class="memory-list" id="memorySavedList"></div>
-        </section>
-    </div>
-    <footer>© 2026 Traventure</footer>
-</section>
-
-<section id="page-achievements" class="page">
-    <div class="achievement-page">
-        <header class="achievement-header">  
-            <h1>Achievements &amp; Rewards</h1>
-        </header>
-        <div class="achievement-list" id="badgeGrid" aria-live="polite"></div>
-    </div>
-    <footer>© 2026 Traventure</footer>
-</section>
-
-</main>
-</div>
-<div class="more-backdrop" id="moreModal" hidden>
-    <section class="more-panel" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
-        <img class="more-decoration" src="assets/pinwheel.gif" alt="" aria-hidden="true">
-        <h2 id="moreTitle">More...</h2>
-        <button class="more-item" data-page="favorites">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 3.5h12v17l-6-4-6 4z"></path>
-            </svg>
-            <span>Favorite places</span>
-        </button>
-        <button class="more-item" data-page="memories">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 3.5h14v17H5z"></path>
-                <path d="M9 8h6M9 12h8M9 16h8"></path>
-            </svg>
-            <span>Memories</span>
-        </button>
-        <button class="more-item" data-page="achievements">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 3.5h10v5a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 13.5v4m-4 3h8m-6-3h4"></path>
-            </svg>
-            <span>Achievements &amp; Rewards</span>
-        </button>
-        <div class="more-themes">
-            <div class="more-item theme-heading">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2 2 0 0 0 1.5-3.3 1.5 1.5 0 0 1 1.2-2.5H18a2.5 2.5 0 0 0 2.5-2.5A8.5 8.5 0 0 0 12 3.5z"></path>
-                    <path d="M7.5 10h.1m3-3h.1m4 1h.1m-8 7h.1"></path>
-                </svg>
-                <span>Themes</span>
-            </div>
-            <div class="theme-options" role="group" aria-label="Choose a theme">
-                <button class="theme-choice" type="button" data-theme-choice="blue" aria-pressed="false">
-                    <span class="theme-swatch blue-swatch"></span>Blue</button>
-                    <button class="theme-choice" type="button" data-theme-choice="violet" aria-pressed="true"><span class="theme-swatch violet-swatch"></span>Violet</button>
-                    <button class="theme-choice" type="button" data-theme-choice="black" aria-pressed="false"><span class="theme-swatch black-swatch"></span>Black</button>
-                </div>
-            </div>
-        </section>
-    </div>
-<div class="modal-backdrop" id="detailModal">
+<div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="detail-modal">
-        <button class="modal-close" id="closeModal">×</button>
-        <img id="modalImage" src="">
+        <button class="modal-close" id="closeModal" type="button" aria-label="Close destination details">×</button>
+        <img id="modalImage" alt="">
         <div class="modal-content">
             <span class="eyebrow muted" id="modalCategory"></span>
             <h2 id="modalTitle"></h2>
@@ -346,13 +211,42 @@
                 </div>
             </div>
             <div class="modal-actions">
-                <button class="primary-btn" id="modalAdd">＋ Add to itinerary</button>
+                <button class="primary-btn" id="modalAdd" type="button">＋ Add to itinerary</button>
                 <a class="map-btn" id="modalMap" href="https://www.google.com/maps" target="_blank" rel="noopener">View on Map ↗</a>
             </div>
         </div>
     </div>
 </div>
 
+<div class="more-backdrop" id="moreModal" hidden>
+    <section class="more-panel" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
+        <img class="more-decoration" src="assets/pinwheel.gif" alt="" aria-hidden="true">
+        <h2 id="moreTitle">More...</h2>
+        <button class="more-item" data-page="favorites" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg>
+            <span>Favorite places</span>
+        </button>
+        <button class="more-item" data-page="memories" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14v17H5z"></path><path d="M9 8h6M9 12h8M9 16h8"></path></svg>
+            <span>Memories</span>
+        </button>
+        <button class="more-item" data-page="achievements" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v5a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 13.5v4m-4 3h8m-6-3h4"></path></svg>
+            <span>Achievements &amp; Rewards</span>
+        </button>
+        <div class="more-themes">
+            <div class="more-item theme-heading">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2 2 0 0 0 1.5-3.3 1.5 1.5 0 0 1 1.2-2.5H18a2.5 2.5 0 0 0 2.5-2.5A8.5 8.5 0 0 0 12 3.5z"></path><path d="M7.5 10h.1m3-3h.1m4 1h.1m-8 7h.1"></path></svg>
+                <span>Themes</span>
+            </div>
+            <div class="theme-options" role="group" aria-label="Choose a theme">
+                <button class="theme-choice" type="button" data-theme-choice="blue" aria-pressed="false"><span class="theme-swatch blue-swatch"></span>Blue</button>
+                <button class="theme-choice" type="button" data-theme-choice="violet" aria-pressed="true"><span class="theme-swatch violet-swatch"></span>Violet</button>
+                <button class="theme-choice" type="button" data-theme-choice="black" aria-pressed="false"><span class="theme-swatch black-swatch"></span>Black</button>
+            </div>
+        </div>
+    </section>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="destinations.js"></script>

@@ -10,6 +10,12 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<button class="toggle-btn" id="toggle-btn" aria-label="Toggle Sidebar">☰</button>
+<aside id="sidebar" class="collapsed">
+    <nav class="sidenav-links">
+        <a href="review.html">Review</a>
+    </nav>
+</aside>
 <main class="main">
     <header class="topbar">
         <a class="top-brand" href="home.html" data-page="home"><img src="assets/traventure-logo.png" alt=""><strong>Traventure</strong></a>
@@ -31,7 +37,7 @@
     </header>
 
     <section id="page-itinerary" class="page active">
-        <div class="page-intro">
+        <div class="page-intro heading">
             <div class="eyebrow muted">MAKE THE MOST OF YOUR TIME</div>
             <h1>Your travel <em>itinerary.</em></h1>
             <p>Bring your chosen destinations together in one simple trip plan.</p>
@@ -108,7 +114,7 @@
     <section class="more-panel" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
         <img class="more-decoration" src="assets/pinwheel.gif" alt="" aria-hidden="true">
         <h2 id="moreTitle">More...</h2>
-        <button class="more-item" data-page="favorites">
+        <button class="more-item" data-page="favorites" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 3.5h12v17l-6-4-6 4z"></path>
             </svg>
@@ -146,107 +152,6 @@
         </div>
     </section>
 </div>
-
-<section id="page-favorites" class="page">
-    <div class="page-intro">
-        <div class="eyebrow muted">YOUR PERSONAL SHORTLIST</div>
-        <h1>Places you <em>love.</em></h1>
-        <p>Your saved destinations, all in one place.</p>
-    </div>
-    <div class="explore-tools favorite-tools">
-        <label class="search-box">⌕ 
-            <input id="favoriteSearch" type="search" placeholder="Search favorite places, towns, or categories..." aria-label="Search favorite places"></label>
-        </div>
-        <p class="favorite-search-count" id="favoriteSearchCount" hidden></p>
-        <div class="destination-grid all-grid" id="favoriteGrid"></div>
-        <div id="favoriteEmpty" class="empty-state">
-            <span>♡</span>
-            <h3>No favorites just yet</h3>
-            <p>Tap the heart on any destination to keep it here.</p>
-            <button class="primary-btn" data-page="explore">Explore places ↗</button>
-        </div>
-    <footer>© 2026 Traventure</footer>
-</section>
-
-<section id="page-memories" class="page">
-    <div id="memoryEditorView" class="memory-editor-view">
-        <div class="page-intro">
-            <div class="eyebrow muted">YOUR JOURNEY, YOUR STORIES</div>
-            <h1>Keep the <em>memories.</em></h1>
-            <p>Save a little note about the places and moments you never want to forget.</p>
-        </div>
-        <div class="memory-layout">
-            <section class="memory-calendar-card">
-                <div class="memory-panel-heading">
-                    <h2>Choose a date</h2>
-                    <p>Select when the memory happened.</p>
-                </div>
-                <div class="memory-calendar" aria-label="Choose a date for your memory">
-                    <div class="memory-calendar-selectors">
-                        <label>
-                            <select id="memoryMonth" aria-label="Month"></select><span aria-hidden="true">⌄</span>
-                        </label>
-                        <label>
-                            <select id="memoryYear" aria-label="Year"></select>
-                            <span aria-hidden="true">⌄</span>
-                        </label>
-                    </div>
-                    <div class="memory-weekdays" aria-hidden="true">
-                        <span>Sun</span>
-                        <span>Mon</span>
-                        <span>Tue</span>
-                        <span>Wed</span>
-                        <span>Thu</span>
-                        <span>Fri</span>
-                        <span>Sat</span>
-                    </div>
-                    <div class="memory-calendar-days" id="memoryCalendarDays"></div>
-                </div>
-            </section>
-            <form class="memory-form" id="memoryForm">
-                <div class="memory-panel-heading">
-                    <h2>Add a travel memory</h2>
-                    <p>Capture the details you want to remember.</p>
-                </div>
-                <label class="memory-field-label" for="memoryTitle">Entry title</label>
-                <input class="memory-title-input" id="memoryTitle" type="text" maxlength="80" placeholder="e.g. A day at Calaguas">
-                <label class="memory-field-label" for="memoryPhotoInput">Photo</label>
-                <label class="memory-photo-upload" for="memoryPhotoInput" aria-label="Choose a photo for this memory">
-                    <input id="memoryPhotoInput" type="file" accept="image/*" hidden>
-                    <span class="memory-photo-placeholder" id="memoryPhotoPlaceholder" aria-hidden="true">
-                        <svg viewBox="0 0 48 48">
-                            <path d="M5 13h14l4 5h20v22H5z"></path>
-                            <path d="M24 24v11m-5.5-5.5h11"></path>
-                        </svg>
-                        <span>Add a photo or browse files</span>
-                    </span>
-                    <img id="memoryPhotoPreview" alt="Selected memory photo" hidden>
-                </label>
-                <label class="memory-field-label" for="memoryText">How was your experience?</label>
-                <textarea id="memoryText" placeholder="Write a note about your trip or experience..."></textarea>
-                <div class="memory-save-row">
-                    <button class="primary-btn" id="saveMemory" type="submit">Save memory <span>↗</span></button>
-                </div>
-            </form>
-        </div>
-        <section class="memory-saved-section" id="memorySavedSection" hidden>
-            <h2 class="memory-list-title">Saved memories</h2>
-            <div class="memory-list" id="memorySavedList"></div>
-        </section>
-    </div>
-    <footer>© 2026 Traventure</footer>
-</section>
-
-<section id="page-achievements" class="page">
-    <div class="achievement-page">
-        <header class="achievement-header">
-            <h1>Achievements &amp; Rewards</h1>
-        </header>
-        <div class="achievement-list" id="badgeGrid" aria-live="polite"></div>
-    </div>
-    <footer>© 2026 Traventure</footer>
-</section>
-
 
 
 
