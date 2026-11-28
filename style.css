@@ -4054,6 +4054,17 @@ body.more-open{
     
 }
 
+
+/* --- TRIP  MAKER --- */
+
+.trip-builder-card,.trip-budget-card{
+    margin:0 0 20px;
+    padding:22px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px
+}
+
 .trip-budget-card{
     margin:0 0 20px;
     padding:22px;
@@ -4087,6 +4098,13 @@ body.more-open{
     line-height:1.6
 }
 
+.trip-feature-heading p,.trip-builder-note{
+    margin:0;
+    color:#1d0446;
+    font-size:14px;
+    line-height:1.6
+}
+
 .trip-feature-icon{
     display:grid;
     place-items:center;
@@ -4099,6 +4117,14 @@ body.more-open{
     font-size:22px;
     font-weight:700
 }
+
+.trip-builder-form{
+    display:grid;
+    grid-template-columns:minmax(160px,1fr) minmax(100px,.5fr);
+    gap:14px;
+    align-items:end
+}
+
 
 .trip-budget-fields>label,.add-trip-destination>label
 .trip-builder-form{
