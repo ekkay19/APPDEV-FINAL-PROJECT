@@ -2531,7 +2531,7 @@ body{
     align-items:center;
     gap:18px;
     text-decoration:none;
-    color:#fff;
+    color: var(--purple-main);
     white-space:nowrap
 }
 
@@ -2806,9 +2806,6 @@ body{
     }
     .top-nav{
         gap:15px
-    }
-    .top-brand strong{
-        display:none
     }
 }
 
