@@ -12,7 +12,8 @@
 <button class="toggle-btn" id="toggle-btn" aria-label="Toggle Sidebar">☰</button>
 <aside id="sidebar" class="collapsed">
     <nav class="sidenav-links">
-        <a href="review.html">Review</a>
+        <a h1ref="review.html">Review</a>
+        <a href="suggest-spot.html">Suggest a Spot</a>
     </nav>
 </aside>
     <main class="main">
@@ -40,22 +41,22 @@
                 <p>Write your experience in the app</p>
             </div>
 
-            <form id="reviewForm" class="review-form" action="https://formsubmit.co/d1f50a34f1a9b12ce8aec562bbb331ce" method="POST" onsubmit="submitReview(); return false;">
+            <form id="reviewForm" class="review-form" action="https://formsubmit.co/76e1973657bb00e0a7efa6962a833d67" method="POST" onsubmit="submitReview(); return false;">
                 <label for="reviewTitle">Review Title</label>
-                <input type="text" id="reviewTitle" name="reviewTitle" placeholder="e.g. Amazing Adventure in the Mountains" required>
+                <input type="text" id="reviewTitle" name="reviewTitle" placeholder="e.g. Change text size" required>
 
                 <label for="reviewContent">Your Review</label>
                 <textarea id="reviewContent" name="reviewContent" rows="5" placeholder="Write your review here..." required></textarea>
 
-                <label for="reviewRating">Rating</label>
-                <div class="rating-options" name="reviewRating" id="reviewRating" required>
+                <!-- <label for="reviewRating">Rating</label>
+                <div id="starRating" class="rating-options" name="reviewRating" id="reviewRating" required>
                     <span class="star" data-v="1">★</span>
                     <span class="star" data-v="2">★</span>
                     <span class="star" data-v="3">★</span>
                     <span class="star" data-v="4">★</span>
                     <span class="star" data-v="5">★</span>
                     <p class="rating-text" id="ratingText">Select a rating</p>
-                </div>
+                </div> -->
 
                 <button type="submit" class="submit-btn">Submit Review</button>
             </form>

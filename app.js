@@ -710,7 +710,7 @@ function deleteUserAccount() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    ensureNotificationsInSidebar();
+    // ensureNotificationsInSidebar();
     updateCounts();
 
     const deleteBtn = document.getElementById('deleteAccountBtn');
@@ -1535,11 +1535,12 @@ if (stars.length) {
 
 // Submit review function
 function submitReview() {
-  if (!rating) { alert('Please select a star rating.'); return; }
+  // if (!rating) { alert('Please select a star rating.'); return; }
   document.getElementById('form-view').style.display   = 'none';
   document.getElementById('success-view').style.display = 'block';
   // Form will automatically be submitted after review is shown
   document.getElementById('review-form').submit();
+
 }
 
 
