@@ -194,6 +194,26 @@ function updateCounts() {
     if ($('#profileFav')) $('#profileFav').textContent = favorites.length;
     if ($('#profileMem')) $('#profileMem').textContent = memories.length;
     if ($('#profileTrip')) $('#profileTrip').textContent = itinerary.length;
+    const plannedForProfile = itinerary
+        .map(entry => places.find(place => place.name === entry.name))
+        .filter(Boolean);
+    const profileUnlockedById = {
+        welcome: Boolean(localStorage.getItem('tv-name')),
+        'first-attraction': plannedForProfile.some(place => place.category === 'Tourist Attractions'),
+        'note-taker': memories.length >= 5,
+        mountains: plannedForProfile.filter(place => place.category === 'Mountains').length >= 2,
+        beaches: plannedForProfile.filter(place => place.category === 'Beaches').length >= 5,
+        churches: plannedForProfile.filter(place => place.category === 'Churches').length >= 3
+    };
+    const totalUnlockedAchievements = Object.keys(achievementRewards).filter(id =>
+        Boolean(profileUnlockedById[id]) || unlockedAchievementIds.includes(id)
+    ).length;
+    if ($('#profileAchievements')) {
+        $('#profileAchievements').textContent = String(totalUnlockedAchievements);
+    }
+    if ($('#travelSpaceAchievementCount')) {
+        $('#travelSpaceAchievementCount').textContent = String(totalUnlockedAchievements);
+    }
     if ($('#profileName')) $('#profileName').textContent = traveler;
     const welcome = $('.top-profile span');
     if (welcome) welcome.textContent = 'Welcome, ' + traveler;
@@ -572,14 +592,36 @@ renderUpcomingPlans();
 renderNotifications();
 renderTripBudget();
 }
+function ensureSuggestSpotInMoreModal() {
+    const panel = document.querySelector('#moreModal .more-panel');
+    if (!panel || panel.querySelector('a[href="suggest-spot.html"]')) return;
+
+    const link = document.createElement('a');
+    link.className = 'more-item';
+    link.href = 'suggest-spot.html';
+    link.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M12 21s-6-5.35-6-10a6 6 0 0 1 12 0c0 4.65-6 10-6 10z"></path>' +
+        '<circle cx="12" cy="11" r="2.2"></circle>' +
+        '</svg>' +
+        '<span>Suggest a Spot</span>';
+
+    const themesSection = panel.querySelector('.more-themes');
+    if (themesSection) {
+        panel.insertBefore(link, themesSection);
+    } else {
+        panel.appendChild(link);
+    }
+}
 function openMore() {
-const modal = $('#moreModal');
-if (!modal) return;
-modal.hidden = false;
-document.body.classList.add('more-open');
-$('#moreTrigger')?.setAttribute('aria-expanded', 'true');
-$('#moreTrigger')?.classList.add('active');
-$('#closeMore')?.focus();
+    const modal = $('#moreModal');
+    if (!modal) return;
+    ensureSuggestSpotInMoreModal();
+    modal.hidden = false;
+    document.body.classList.add('more-open');
+    $('#moreTrigger')?.setAttribute('aria-expanded', 'true');
+    $('#moreTrigger')?.classList.add('active');
+    $('#closeMore')?.focus();
 }
 function closeMore() {
 const modal = $('#moreModal');
@@ -611,6 +653,86 @@ window.scrollTo({ top: 0, behavior: 'smooth' });
 if (page === 'map') renderMap();
 if (page === 'hotlines') renderHotlines();
 }
+function ensureNotificationsInSidebar() {
+    const sideNav = document.querySelector('#sidebar .sidenav-links') || document.getElementById('sidebar');
+    if (!sideNav || sideNav.querySelector('a[href="notifications.html"]')) return;
+
+    const link = document.createElement('a');
+    link.href = 'notifications.html';
+    link.textContent = 'Notifications';
+    sideNav.appendChild(link);
+}
+
+function openDeleteAccountModal() {
+    const modal = document.getElementById('deleteAccountModal');
+    if (!modal) return;
+    modal.hidden = false;
+    document.getElementById('cancelDeleteAccount')?.focus();
+}
+
+function closeDeleteAccountModal() {
+    const modal = document.getElementById('deleteAccountModal');
+    if (!modal) return;
+    modal.hidden = true;
+    document.getElementById('deleteAccountBtn')?.focus();
+}
+
+function deleteUserAccount() {
+    const keysToRemove = [
+        'tv-name',
+        'tv-avatar',
+        'tv-favorites',
+        'tv-itinerary',
+        'tv-memories',
+        'tv-achievements-unlocked',
+        'tv-achievement-notifications',
+        'tv-notifications-read',
+        'suggestedSpots'
+    ];
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+
+    favorites = [];
+    itinerary = [];
+    memories = [];
+    unlockedAchievementIds = [];
+    achievementNotifications = [];
+    readNotificationKeys = [];
+    traveler = 'Traveler';
+
+    if (typeof refresh === 'function') {
+        refresh();
+    } else if (typeof updateCounts === 'function') {
+        updateCounts();
+    }
+
+    toast('Account data deleted');
+    window.location.href = 'index.html';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    ensureNotificationsInSidebar();
+    updateCounts();
+
+    const deleteBtn = document.getElementById('deleteAccountBtn');
+    const cancelBtn = document.getElementById('cancelDeleteAccount');
+    const confirmBtn = document.getElementById('confirmDeleteAccount');
+    const modal = document.getElementById('deleteAccountModal');
+
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', openDeleteAccountModal);
+    }
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', closeDeleteAccountModal);
+    }
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', deleteUserAccount);
+    }
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeDeleteAccountModal();
+        });
+    }
+});
 
 // 3. HOTLINES & MAP DATA
 

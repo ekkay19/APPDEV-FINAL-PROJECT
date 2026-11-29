@@ -1844,13 +1844,13 @@
     --purple-deep:#392052;
     --purple-main:#472666;
     --purple-light:#ad80d0;
-    --adventure-tint:linear-gradient(rgba(71,38,102,.7),rgba(71,38,102,.7));
+    --traventure-tint:linear-gradient(rgba(71,38,102,.7),rgba(71,38,102,.7));
     --ink:#202b20;
     --bg:#fff
 }
 body{
     background-color:var(--purple-main);
-    background-image:var(--adventure-tint),url("assets/adventure-overlay.png");
+    background-image:var(--traventure-tint),url("assets/traventure-overlaybg.png");
     background-position:center;
     background-size:cover;
     background-attachment:fixed;
@@ -2325,8 +2325,8 @@ body{
         radial-gradient(ellipse at 12% 18%,transparent 0 42px,#ffffff14 43px 44px,transparent 45px 68px,#ffffff10 69px 70px,transparent 71px),
         radial-gradient(ellipse at 86% 76%,transparent 0 64px,#ffffff14 65px 66px,transparent 67px 94px,#ffffff10 95px 96px,transparent 97px),
         radial-gradient(ellipse at 50% 50%,#8151a31c,transparent 68%),
-        var(--adventure-tint),
-        url("assets/adventure-overlay.png");
+        var(--traventure-tint),
+        url("assets/traventure-overlaybg.png");
     background-size:auto,auto,auto,cover,cover;
     background-position:0 0,0 0,0 0,center,center;
     background-repeat:repeat,repeat,repeat,no-repeat,no-repeat;
@@ -3026,21 +3026,21 @@ body{
     --purple-main:#275b9b;
     --purple-deep:#1c4375;
     --purple-light:#9bd1ff;
-    --adventure-tint:linear-gradient(rgba(39,91,155,.7),rgba(39,91,155,.7))
+    --traventure-tint:linear-gradient(rgba(39,91,155,.7),rgba(39,91,155,.7))
 }
 
 :root[data-theme="violet"]{
     --purple-main:#472666;
     --purple-deep:#392052;
     --purple-light:#ad80d0;
-    --adventure-tint:linear-gradient(rgba(71,38,102,.7),rgba(71,38,102,.7))
+    --traventure-tint:linear-gradient(rgba(71,38,102,.7),rgba(71,38,102,.7))
 
 }
 :root[data-theme="black"]{
     --purple-main:#25252b;
     --purple-deep:#111116;
     --purple-light:#c2c1ca;
-    --adventure-tint:linear-gradient(rgba(37,37,43,.7),rgba(37,37,43,.7))
+    --traventure-tint:linear-gradient(rgba(37,37,43,.7),rgba(37,37,43,.7))
 }
 
 
@@ -3241,7 +3241,7 @@ body.more-open{
     margin: -22px auto -10px;
     padding:22px 18px 34px;
     background-color:var(--purple-main);
-    background-image:var(--adventure-tint),url("assets/adventure-overlay.png");
+    background-image:var(--traventure-tint),url("assets/traventure-overlaybg.png");
     background-position:center;
     background-size:cover;
     background-attachment:fixed
