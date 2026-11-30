@@ -378,6 +378,34 @@ function addTripPlace(name, date = '', notes = '') {
     return true;
 }
 
+function renderTripBuilderResults() {
+    const container = $('#tripBuilderResults');
+    if (!container) return;
+
+    container.hidden = false;
+    if (!generatedItinerary.length) {
+        container.innerHTML = '<h3>No itinerary suggestions</h3><p>Choose at least one interest and try again.</p>';
+        return;
+    }
+
+    const stops = generatedItinerary.map((item, index) => {
+        const dayNumber = item.day + 1;
+        return '<li>' +
+            '<label class="generated-route-stop">' +
+            '<input type="checkbox" name="generatedPlace" data-generated-index="' + index + '" checked>' +
+            '<span><strong>Day ' + dayNumber + ' · ' + safe(item.place.name) + '</strong>' +
+            '<span>' + safe(formatTripDate(item.date)) + '</span>' +
+            '<span>' + safe(item.place.place) + ' · ' + safe(item.place.category) + '</span></span>' +
+            '</label>' +
+            '</li>';
+    }).join('');
+
+    container.innerHTML =
+        '<h3>Suggested route</h3>' +
+        '<label class="generated-select-all"><input id="generatedSelectAll" type="checkbox" checked> Select all stops</label>' +
+        '<ol>' + stops + '</ol>' +
+        '<button id="addGeneratedStops" class="primary-btn" type="button">Add selected stops</button>';
+}
 function memoryDateKey(date) {
     return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
 }
@@ -1056,6 +1084,104 @@ $('#addTripDestinationForm')?.addEventListener('submit', e => {
     if (addTripPlace(select.value)) {
         refresh();
         toast('Added to your itinerary');
+    }
+});
+$('#tripBuilderForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const startInput = $('#tripStartDate');
+    const daysInput = $('#tripDays');
+    if (!startInput || !daysInput) return;
+
+    const days = Math.min(14, Math.max(1, Number(daysInput.value) || 1));
+    const startDate = new Date(startInput.value + 'T00:00:00');
+    if (!startInput.value || Number.isNaN(startDate.getTime())) {
+        toast('Choose a valid start date');
+        startInput.focus();
+        return;
+    }
+    if (startInput.value < localDateKey(new Date())) {
+        toast('Choose today or a future start date');
+        startInput.focus();
+        return;
+    }
+
+    const categories = Array.from(document.querySelectorAll('#tripBuilderForm input[name="tripInterest"]:checked'))
+        .map(input => input.value);
+    if (!categories.length) {
+        generatedItinerary = [];
+        renderTripBuilderResults();
+        toast('Choose at least one interest');
+        return;
+    }
+
+    const pools = categories.map(category => places.filter(place =>
+        place.category === category &&
+        !itinerary.some(entry => entry.name === place.name)
+    ));
+    const suggestions = [];
+    const usedNames = new Set();
+    const stopLimit = days * 3;
+    let poolIndex = 0;
+    let emptyPasses = 0;
+
+    while (suggestions.length < stopLimit && emptyPasses < pools.length) {
+        const pool = pools[poolIndex % pools.length];
+        if (!pool.length) {
+            emptyPasses++;
+        } else {
+            emptyPasses = 0;
+            const place = pool.find(candidate => !usedNames.has(candidate.name));
+            if (place) {
+                usedNames.add(place.name);
+                const day = Math.floor(suggestions.length / 3);
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + day);
+                suggestions.push({ place, day, date: localDateKey(date) });
+            } else {
+                emptyPasses++;
+            }
+        }
+        poolIndex++;
+    }
+
+    generatedItinerary = suggestions;
+    renderTripBuilderResults();
+    if (suggestions.length) {
+        $('#tripBuilderResults')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+        toast('No matching places are available');
+    }
+});
+$('#tripBuilderResults')?.addEventListener('change', e => {
+    if (e.target.id === 'generatedSelectAll') {
+        $$('#tripBuilderResults input[name="generatedPlace"]').forEach(input => {
+            input.checked = e.target.checked;
+        });
+        return;
+    }
+    if (e.target.matches('input[name="generatedPlace"]')) {
+        const boxes = $$('#tripBuilderResults input[name="generatedPlace"]');
+        const selectAll = $('#generatedSelectAll');
+        if (selectAll) selectAll.checked = boxes.length > 0 && boxes.every(input => input.checked);
+    }
+});
+$('#tripBuilderResults')?.addEventListener('click', e => {
+    if (!e.target.closest('#addGeneratedStops')) return;
+    const checked = $$('#tripBuilderResults input[name="generatedPlace"]:checked');
+    if (!checked.length) {
+        toast('Select at least one place');
+        return;
+    }
+    let added = 0;
+    checked.forEach(input => {
+        const item = generatedItinerary[Number(input.dataset.generatedIndex)];
+        if (item && addTripPlace(item.place.name, item.date)) added++;
+    });
+    if (added) {
+        refresh();
+        toast(added + ' suggested stop' + (added === 1 ? '' : 's') + ' added to your itinerary');
+    } else {
+        toast('Those places are already in your itinerary');
     }
 });
 $$('#page-itinerary input[id^="budget"]').forEach(input => input.addEventListener('input', renderTripBudget));
