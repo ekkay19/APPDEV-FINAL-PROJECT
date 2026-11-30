@@ -378,6 +378,34 @@ function addTripPlace(name, date = '', notes = '') {
     return true;
 }
 
+function renderTripBuilderResults() {
+    const container = $('#tripBuilderResults');
+    if (!container) return;
+
+    container.hidden = false;
+    if (!generatedItinerary.length) {
+        container.innerHTML = '<h3>No itinerary suggestions</h3><p>Choose at least one interest and try again.</p>';
+        return;
+    }
+
+    const stops = generatedItinerary.map((item, index) => {
+        const dayNumber = item.day + 1;
+        return '<li>' +
+            '<label class="generated-route-stop">' +
+            '<input type="checkbox" name="generatedPlace" data-generated-index="' + index + '" checked>' +
+            '<span><strong>Day ' + dayNumber + ' · ' + safe(item.place.name) + '</strong>' +
+            '<span>' + safe(formatTripDate(item.date)) + '</span>' +
+            '<span>' + safe(item.place.place) + ' · ' + safe(item.place.category) + '</span></span>' +
+            '</label>' +
+            '</li>';
+    }).join('');
+
+    container.innerHTML =
+        '<h3>Suggested route</h3>' +
+        '<label class="generated-select-all"><input id="generatedSelectAll" type="checkbox" checked> Select all stops</label>' +
+        '<ol>' + stops + '</ol>' +
+        '<button id="addGeneratedStops" class="primary-btn" type="button">Add selected stops</button>';
+}
 function memoryDateKey(date) {
     return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
 }
