@@ -449,17 +449,17 @@
     
     .primary-btn{
         border:0;
-        background:#8053b8;
+        background:var(--purple-main);
         color:#fff;
         padding:13px 18px;
         border-radius:9px;
         font-weight:700;
         font-size:11px;
-        box-shadow:0 7px 18px #8053b82b
+        box-shadow:0 7px 18px var(--purple-deep)
     }
     
     .primary-btn:hover{
-        background:#7045a7;
+        background:var(--purple-main);
         transform:translateY(-1px)
     }
     
@@ -470,7 +470,7 @@
     .text-btn,.view-link{
         border:0;
         background:transparent;
-        color:#7953a0;
+        color:var(--purple-main);
         font-weight:700;
         font-size:11px
     }
