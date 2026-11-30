@@ -1563,7 +1563,7 @@
         border:0;
         border-radius:14px;
         background:
-            linear-gradient(110deg,rgba(34,22,51,.88),rgba(34,22,51,.67)),
+            linear-gradient(110deg, var(--purple-main), var(--purple-deep)),
             url('assets/footer.jpg') center 55%/cover;
         color:#fff;
         font-size:12px
@@ -4175,22 +4175,24 @@ body.more-open{
 
 .topbar{
     background: white;
-    border:3px solid black;
+    
     border-radius:44px;
     box-shadow:none
 }
 
 .topbar .top-brand{
-    color:#29035a
+    color:var(--purple-main)
 }
 
-.topbar .top-nav .nav-link,
+.topbar .top-nav .nav-link{
+    color: var(--purple-main);
+}
 .topbar .top-nav .nav-link.active{
-    color:#2e045e
+    color:var(--purple-deep)
 }
 
 .topbar .top-nav .nav-link:hover{
-    color:#290149
+    color:var(--purple-deep)
 }
 
 .home-search-row{
@@ -4231,14 +4233,14 @@ body.more-open{
 }
 
 #page-home .category-chip{
-    background:#43235d66;
+    background:var(--purple-main);
     color:#f8efff;
     border:1px solid #eedcff99
 }
 
 #page-home .category-chip.selected{
-    background:#dfc1f3;
-    color:#392052;
+    background:var(--purple-light);
+    color:var(--purple-main);
     border-color:#dfc1f3
 }
 
@@ -4256,7 +4258,7 @@ body.more-open{
     min-height:38px;
     border:0;
     border-radius:7px;
-    background:#512d7b;
+    background:var(--purple-main);
     color:#fff;
     padding:8px 10px;
     font-weight:600
