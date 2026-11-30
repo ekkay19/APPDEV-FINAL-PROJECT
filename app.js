@@ -1448,12 +1448,12 @@ function installTravelAssistant() {
             <form class="assistant-form" id="assistantForm">
                 <label class="sr-only" for="assistantInput">Ask the travel assistant</label>
                 <input id="assistantInput" type="text" maxlength="300" placeholder="Ask about places or trip ideas..." autocomplete="off" required>
-                <button type="submit" aria-label="Send message">↑</button>
+                <button type="submit" aria-label="Send message" style="background-color: var(--purple-main)">↑</button>
             </form>
             <p class="assistant-disclaimer">Automated suggestions from Traventure’s destination list. No live AI, booking, or vendor pricing is connected.</p>
         </section>
-        <button class="assistant-launcher" type="button" aria-controls="assistantPanel" aria-expanded="false">
-            <span aria-hidden="true">✦</span><span>Ask Traventure</span>
+        <button class="assistant-launcher" type="button" aria-controls="assistantPanel" aria-expanded="false" style="background-color: var(--purple-main)">
+            <span aria-hidden="true">✦</span><span >Ask Traventure</span>
         </button>`;
     document.body.append(root);
 
