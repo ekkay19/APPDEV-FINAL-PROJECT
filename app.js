@@ -874,11 +874,71 @@ list.innerHTML = Object.keys(groups).sort().map(letter => '' + letter + '' + gro
 
 
 function renderMap() {
-if (!$('#mapPlaces')) return;
-let selected = places.filter(p => ['Calaguas Island', 'Bagasbas Beach', 'Mananap Falls', 'Rizal Monument', 'Mercedes Group of Islands'].includes(p.name));
-//$('#mapPlaces').innerHTML=selected.map(p=>`<div class="map-place"><img src="assets/${p.image}"><div><b>${p.name}</b><small>${p.place}</small></div><button data-detail="${safe(p.name)}">View</button></div>`).join('')}
-$('#mapPlaces').innerHTML = selected.map(p => '' + p.name + '' + p.place + 'View').join('');
+    const list = $('#mapPlaces');
+    const mapContainer = $('#destinationMap');
+    if (!list || !mapContainer) return;
+
+    const mappedPlaces = places.filter(place => destinationCoordinates[place.name]);
+    const missingCoordinates = places.filter(place => !destinationCoordinates[place.name]);
+    if (missingCoordinates.length) {
+        console.error('Map coordinates are missing for:', missingCoordinates.map(place => place.name));
+    }
+
+    list.innerHTML = mappedPlaces.map(place =>
+        '<div class="map-place">' +
+        '<img src="assets/' + safe(place.image) + '" alt="" loading="lazy">' +
+        '<div><b>' + safe(place.name) + '</b><small>' + safe(place.place) + '</small></div>' +
+        '<button type="button" data-map-place="' + safe(place.name) + '" aria-label="Show ' + safe(place.name) + ' on map">Show</button>' +
+        '</div>'
+    ).join('');
+    const count = $('#mapDestinationCount');
+    if (count) count.textContent = mappedPlaces.length + ' destinations on the map. Select a place to focus its pin.';
+
+    if (!window.L || !window.L.markerClusterGroup) {
+        mapContainer.textContent = 'The map could not load. Check your internet connection and reload the page.';
+        return;
+    }
+
+    if (!destinationMap) {
+        destinationMap = window.L.map(mapContainer, { scrollWheelZoom: false });
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(destinationMap);
+        destinationMarkerGroup = window.L.markerClusterGroup({
+            showCoverageOnHover: false,
+            spiderfyOnMaxZoom: true
+        });
+
+        mappedPlaces.forEach(place => {
+            const coordinates = destinationCoordinates[place.name];
+            const marker = window.L.marker(coordinates)
+                .bindPopup('<strong>' + safe(place.name) + '</strong><br>' + safe(place.place));
+            destinationMarkers.set(place.name, marker);
+            destinationMarkerGroup.addLayer(marker);
+        });
+        destinationMap.addLayer(destinationMarkerGroup);
+
+        const bounds = destinationMarkerGroup.getBounds();
+        if (bounds.isValid()) destinationMap.fitBounds(bounds, { padding: [24, 24] });
+    } else {
+        setTimeout(() => destinationMap.invalidateSize(), 0);
+    }
+
+    list.querySelectorAll('[data-map-place]').forEach(button => {
+        button.addEventListener('click', () => {
+            const marker = destinationMarkers.get(button.dataset.mapPlace);
+            if (!marker) return;
+            destinationMarkerGroup.zoomToShowLayer(marker, () => {
+                destinationMap.setView(marker.getLatLng(), Math.max(destinationMap.getZoom(), 15));
+                marker.openPopup();
+            });
+        });
+    });
 }
+let destinationMap;
+let destinationMarkerGroup;
+const destinationMarkers = new Map();
 function toggleFavorite(name) {
 favorites = favorites.includes(name) ? favorites.filter(n => n !== name) : [...favorites, name];
 refresh();
@@ -886,41 +946,41 @@ toast(favorites.includes(name) ? 'Added to your favorites' : 'Removed from favor
 }
 
 const destinationCoordinates = {
-    'Rizal Monument': [14.1128, 122.9564],
-    'Mercedes Group of Islands': [14.1064, 123.0120],
-    'Calaguas Island': [14.1354, 122.9050],
-    'Bagasbas Beach': [14.1128, 122.9564],
-    'Gumaus Beach': [14.2796, 122.7880],
-    'Parola Island': [14.2900, 122.6920],
-    'Pulang Daga': [14.2796, 122.7880],
-    'Labnig Beach': [14.2796, 122.7880],
-    'Taba-taba Beach': [14.0506, 122.9600],
-    'San Jose Beach': [14.1337, 122.9220],
-    'Mananap Falls': [14.0980, 122.8990],
-    'Malatap Falls': [14.0290, 122.8260],
-    'Maligaya Falls': [14.0290, 122.8260],
-    'Binuang Falls': [14.0290, 122.8260],
-    'Colasi Falls': [14.1064, 123.0120],
-    'Nacali Falls': [14.0010, 122.9300],
-    'Tariris Falls': [14.2796, 122.7880],
-    'Mampurog River': [14.0010, 122.9300],
-    'Malaguit River': [14.2796, 122.7880],
-    'Talisay River': [14.1337, 122.9220],
-    'Mount Labo': [14.0290, 122.8260],
-    'Colasi Peak': [14.1064, 123.0120],
-    'Mt. Bagacay / Tulis Peak': [14.0290, 122.8260],
-    'Mount Cadig': [14.0290, 122.8260],
-    'St. Francis of Assisi Parish Church': [14.1337, 122.9220],
-    'St. John the Baptist Church': [14.1128, 122.9564],
-    'Diocesan Shrine of Jesus the Black Nazarene': [14.3290, 122.4880],
-    'Paroquia de Nuestra Señora de Candelaria': [14.2796, 122.7880],
-    'Diocesan Shrine of St. Vincent Ferrer': [14.0980, 122.8990],
-    'Gumaos Bay': [14.0980, 122.8990],
-    'Adelaida Native Farm': [14.0010, 122.9300],
-    'Pambuhan Glamping Resort': [14.1064, 123.0120],
-    'Althea\'s Dreamland Resort': [14.0010, 122.9300],
-    'Carmelita\'s Cove': [14.0506, 122.9600],
-    'Athena Nature Park & Resort': [14.0010, 122.9300]
+    'Rizal Monument': [14.1131571, 122.9545609],
+    'Mercedes Group of Islands': [14.1092810, 123.0115133],
+    'Calaguas Island': [14.4752197, 122.9387440],
+    'Bagasbas Beach': [14.1374298, 122.9828361],
+    'Gumaus Beach': [14.2863598, 122.7372953],
+    'Parola Island': [14.2914107, 122.6925122],
+    'Pulang Daga': [14.3042849, 122.7863289],
+    'Labnig Beach': [14.2651957, 122.8221100],
+    'Taba-taba Beach': [13.9226859, 123.0708516],
+    'San Jose Beach': [14.1594113, 122.9539723],
+    'Mananap Falls': [14.1051394, 122.8731597],
+    'Malatap Falls': [14.1628610, 122.6176371],
+    'Maligaya Falls': [14.1527385, 122.6934078],
+    'Binuang Falls': [14.1881559, 122.7266788],
+    'Colasi Falls': [14.0736864, 123.0166878],
+    'Nacali Falls': [14.0381606, 122.8736373],
+    'Tariris Falls': [14.2795269, 122.7874140],
+    'Mampurog River': [14.0471138, 122.8870475],
+    'Malaguit River': [14.2569318, 122.7905473],
+    'Talisay River': [14.1271798, 122.9178231],
+    'Mount Labo': [14.0159000, 122.7933000],
+    'Colasi Peak': [13.8942000, 123.0885000],
+    'Mt. Bagacay / Tulis Peak': [14.2179000, 122.8234000],
+    'Mount Cadig': [14.1529689, 122.8339643],
+    'St. Francis of Assisi Parish Church': [14.1343777, 122.9230877],
+    'St. John the Baptist Church': [14.1124300, 122.9563580],
+    'Diocesan Shrine of Jesus the Black Nazarene': [14.3318217, 122.4940343],
+    'Paroquia de Nuestra Señora de Candelaria': [14.2795269, 122.7874140],
+    'Diocesan Shrine of St. Vincent Ferrer': [14.1051394, 122.8731597],
+    'Gumaos Bay': [14.1051394, 122.8731597],
+    'Adelaida Native Farm': [14.0448451, 122.8811980],
+    'Pambuhan Glamping Resort': [14.0876123, 123.0252404],
+    'Althea\'s Dreamland Resort': [14.0471138, 122.8870475],
+    'Carmelita\'s Cove': [13.8511094, 123.0479436],
+    'Athena Nature Park & Resort': [14.0659757, 122.9064713]
 };
 
 function distanceInKm(lat1, lon1, lat2, lon2) {

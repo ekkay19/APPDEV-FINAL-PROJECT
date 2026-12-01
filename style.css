@@ -947,17 +947,18 @@
         background:#eee
     }
     
-    .map-frame iframe{
+    #destinationMap{
         width:100%;
-        height:100%;
-        border:0
+        height:100%
     }
     
     .map-side{
         background:#fff;
         border:1px solid var(--line);
         border-radius:15px;
-        padding:22px
+        padding:22px;
+        max-height:520px;
+        overflow-y:auto
     }
     
     .map-side h2{
@@ -977,6 +978,11 @@
         align-items:center;
         padding:11px 0;
         border-bottom:1px solid #f1eef3
+    }
+
+    .map-place>div{
+        min-width:0;
+        flex:1
     }
     
     .map-place img{

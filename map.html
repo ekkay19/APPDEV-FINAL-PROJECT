@@ -7,6 +7,9 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/traventure-logo.png">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 </head>
 <body>
 <!--
@@ -75,13 +78,12 @@
         </div>
         <div class="map-layout">
             <div class="map-frame">
-                <iframe title="Map of Camarines Norte" src="https://www.openstreetmap.org/export/embed.html?bbox=122.55%2C13.85%2C123.25%2C14.55&layer=mapnik&marker=14.1369%2C122.9813">
-                </iframe>
+                <div id="destinationMap" role="application" aria-label="Map showing all Traventure destinations"></div>
             </div>
             <div class="map-side">
                 <span class="eyebrow muted">START EXPLORING</span>
                 <h2>Places to pin on your map</h2>
-                <p>Choose a destination to view its details and save it to your trip.</p>
+                <p id="mapDestinationCount">Choose a destination to view its details and save it to your trip.</p>
                 <div id="mapPlaces"></div>
                 <a class="map-link" target="_blank" href="https://www.openstreetmap.org/?mlat=14.1369&mlon=122.9813#map=10/14.1369/122.9813">Open full map ↗</a>
             </div>
@@ -133,6 +135,9 @@
     </section>
 </div>
 
+<script src="destinations.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
