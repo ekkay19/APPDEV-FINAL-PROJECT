@@ -5068,6 +5068,16 @@ body.more-open{
     overflow-x:auto
 }
 
+.assistant-message a{
+    color:#70469f;
+    font-weight:700;
+    text-decoration:underline
+}
+
+.assistant-message.traveler a{
+    color:#fff
+}
+
 .assistant-prompts button{
     flex:none;
     padding:6px 9px;
