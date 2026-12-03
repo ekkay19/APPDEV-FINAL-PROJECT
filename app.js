@@ -163,7 +163,7 @@ function toast(msg) {
 
 function card(p) {
     let saved = favorites.includes(p.name);
-    return '<article class="destination-card"><div class="card-image"><img src="assets/' + p.image + '" alt="' + safe(p.name) + '" loading="lazy"><span class="category-label">' + safe(p.category) + '</span><button class="heart-btn ' + (saved ? 'saved' : '') + '" data-fav="' + safe(p.name) + '" aria-label="' + (saved ? 'Remove' : 'Save') + ' ' + safe(p.name) + '" aria-pressed="' + saved + '">' + (saved ? '♥' : '♡') + '</button></div><div class="card-info"><h3>' + safe(p.name) + '</h3><div class="card-place">⌖ ' + safe(p.place) + '</div><div class="card-bottom"><span>CAMARINES NORTE</span><button data-detail="' + safe(p.name) + '">View details ↗</button></div></div></article>';
+    return '<article class="destination-card"><div class="card-image"><img src="assets/' + p.image + '" alt="' + safe(p.name) + '" loading="lazy"><span class="category-label">' + safe(p.category) + '</span><button class="heart-btn ' + (saved ? 'saved' : '') + '" data-fav="' + safe(p.name) + '" aria-label="' + (saved ? 'Remove' : 'Save') + ' ' + safe(p.name) + '" aria-pressed="' + saved + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z" fill="currentColor"></path></svg></button></div><div class="card-info"><h3>' + safe(p.name) + '</h3><div class="card-place">' + safe(p.place) + '</div><div class="card-bottom"><span>CAMARINES NORTE</span><button data-detail="' + safe(p.name) + '">View details</button></div></div></article>';
 }
 
 function renderGrid(el, list) {
@@ -888,11 +888,14 @@ function renderMap() {
         '<div class="map-place">' +
         '<img src="assets/' + safe(place.image) + '" alt="" loading="lazy">' +
         '<div><b>' + safe(place.name) + '</b><small>' + safe(place.place) + '</small></div>' +
+        '<div class="map-place-actions">' +
         '<button type="button" data-map-place="' + safe(place.name) + '" aria-label="Show ' + safe(place.name) + ' on map">Show</button>' +
+        '<button type="button" data-map-streetview="' + safe(place.name) + '" aria-label="View ' + safe(place.name) + ' in Street View">Street View</button>' +
+        '</div>' +
         '</div>'
     ).join('');
     const count = $('#mapDestinationCount');
-    if (count) count.textContent = mappedPlaces.length + ' destinations on the map. Select a place to focus its pin.';
+    if (count) count.textContent = mappedPlaces.length + ' destinations on the map. Select Show to focus a pin or Street View to open it here. Imagery availability varies by location.';
 
     if (!window.L || !window.L.markerClusterGroup) {
         mapContainer.textContent = 'The map could not load. Check your internet connection and reload the page.';
@@ -913,7 +916,10 @@ function renderMap() {
         mappedPlaces.forEach(place => {
             const coordinates = destinationCoordinates[place.name];
             const marker = window.L.marker(coordinates)
-                .bindPopup('<strong>' + safe(place.name) + '</strong><br>' + safe(place.place));
+                .bindPopup(
+                    '<strong>' + safe(place.name) + '</strong><br>' + safe(place.place) +
+                    '<br><button type="button" class="streetview-popup-button" data-map-streetview="' + safe(place.name) + '">Open Street View</button>'
+                );
             destinationMarkers.set(place.name, marker);
             destinationMarkerGroup.addLayer(marker);
         });
@@ -939,6 +945,39 @@ function renderMap() {
 let destinationMap;
 let destinationMarkerGroup;
 const destinationMarkers = new Map();
+let streetViewReturnFocus;
+function streetViewEmbedUrl(place) {
+    const [latitude, longitude] = destinationCoordinates[place.name];
+    const params = new URLSearchParams({
+        layer: 'c',
+        cbll: latitude + ',' + longitude,
+        cbp: '12,0,,0,5',
+        output: 'svembed'
+    });
+    return 'https://maps.google.com/maps?' + params.toString();
+}
+function openStreetView(name) {
+    const place = places.find(destination => destination.name === name);
+    const modal = $('#streetViewModal');
+    const frame = $('#streetViewFrame');
+    if (!place || !destinationCoordinates[name] || !modal || !frame) return;
+
+    streetViewReturnFocus = document.activeElement;
+    $('#streetViewTitle').textContent = 'Street View - ' + place.name;
+    frame.title = '360 degree Street View of ' + place.name;
+    frame.src = streetViewEmbedUrl(place);
+    modal.hidden = false;
+    document.body.classList.add('streetview-open');
+    $('#closeStreetView').focus();
+}
+function closeStreetView() {
+    const modal = $('#streetViewModal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    $('#streetViewFrame').src = '';
+    document.body.classList.remove('streetview-open');
+    if (streetViewReturnFocus?.isConnected) streetViewReturnFocus.focus();
+}
 function toggleFavorite(name) {
 favorites = favorites.includes(name) ? favorites.filter(n => n !== name) : [...favorites, name];
 refresh();
@@ -1041,6 +1080,8 @@ $('#detailModal').classList.add('open');
 // 4. EVENT LISTENERS & THEME
 
 document.addEventListener('click', e => {
+const streetViewButton = e.target.closest('[data-map-streetview]');
+if (streetViewButton) { openStreetView(streetViewButton.dataset.mapStreetview); return; }
 let nav = e.target.closest('[data-page]');
 if (nav) { navigate(nav.dataset.page); return; }
 let memoryDay = e.target.closest('[data-memory-date]');
@@ -1100,7 +1141,6 @@ if (fav) {
 toggleFavorite(fav.dataset.fav);
 let saved = favorites.includes(fav.dataset.fav);
 fav.classList.toggle('saved', saved);
-fav.textContent = saved ? '♥' : '♡';
 fav.setAttribute('aria-label', (saved ? 'Remove' : 'Save') + ' ' + fav.dataset.fav);
 fav.setAttribute('aria-pressed', String(saved));
 return;
@@ -1446,9 +1486,14 @@ $('#searchInput')?.focus();
 if (e.key === 'Escape') {
 $('#detailModal')?.classList.remove('open');
 closeMore();
+closeStreetView();
 }
 });
 $('#closeMore')?.addEventListener('click', closeMore);
+$('#closeStreetView')?.addEventListener('click', closeStreetView);
+$('#streetViewModal')?.addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeStreetView();
+});
 $('#moreModal')?.addEventListener('click', e => {
 if (e.target === $('#moreModal')) closeMore();
 });

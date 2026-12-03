@@ -83,14 +83,29 @@
             <div class="map-side">
                 <span class="eyebrow muted">START EXPLORING</span>
                 <h2>Places to pin on your map</h2>
-                <p id="mapDestinationCount">Choose a destination to view its details and save it to your trip.</p>
+                <p id="mapDestinationCount">Choose a destination to focus its pin or open Street View here.</p>
                 <div id="mapPlaces"></div>
-                <a class="map-link" target="_blank" href="https://www.openstreetmap.org/?mlat=14.1369&mlon=122.9813#map=10/14.1369/122.9813">Open full map ↗</a>
+                <a class="map-link" target="_blank" href="https://www.openstreetmap.org/?mlat=14.1369&mlon=122.9813#map=10/14.1369/122.9813">Open full map</a>
             </div>
         </div>
     </section>
 </main>
 <footer>© 2026 Traventure <span>Map data © OpenStreetMap contributors</span></footer>
+
+<div class="streetview-backdrop" id="streetViewModal" hidden>
+    <section class="streetview-dialog" role="dialog" aria-modal="true" aria-labelledby="streetViewTitle">
+        <header class="streetview-header">
+            <h2 id="streetViewTitle">Street View</h2>
+            <button type="button" id="closeStreetView" aria-label="Close 360 degree Street View">×</button>
+        </header>
+        <iframe
+            id="streetViewFrame"
+            title="360 degree Street View"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <p class="streetview-note">Street View imagery is provided by Google and may not be available at every destination.</p>
+    </section>
+</div>
 
 <div class="more-backdrop" id="moreModal" hidden>
     <section class="more-panel" role="dialog" aria-modal="true" aria-labelledby="moreTitle">

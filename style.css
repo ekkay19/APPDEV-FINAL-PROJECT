@@ -714,6 +714,13 @@
         color:#777;
         font-size:17px
     }
+
+    .heart-btn svg{
+        display:block;
+        width:17px;
+        height:17px;
+        margin:auto
+    }
     
     .heart-btn.saved{
         color:#9b5a9c
@@ -980,7 +987,7 @@
         border-bottom:1px solid #f1eef3
     }
 
-    .map-place>div{
+    .map-place>div:not(.map-place-actions){
         min-width:0;
         flex:1
     }
@@ -1006,14 +1013,102 @@
         margin-top:4px
     }
     
-    .map-place button{
-        margin-left:auto;
+    .map-place-actions{
+        display:flex;
+        align-items:center;
+        gap:6px;
+        flex:0 0 auto;
+        margin-left:auto
+    }
+
+    .map-place-actions button{
         border:0;
         background:#f4eff9;
         color:#8258ae;
         border-radius:7px;
-        padding:7px;
-        font-size:10px
+        padding:7px 8px;
+        font:600 10px "DM Sans",sans-serif;
+        white-space:nowrap;
+        cursor:pointer
+    }
+
+    .streetview-backdrop{
+        position:fixed;
+        inset:0;
+        z-index:2000;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:20px;
+        background:#21192ecc
+    }
+
+    .streetview-dialog{
+        display:flex;
+        flex-direction:column;
+        width:min(1100px,96vw);
+        max-height:94vh;
+        overflow:hidden;
+        border-radius:16px;
+        background:#fff;
+        box-shadow:0 20px 70px #170d2b66
+    }
+
+    .streetview-header{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:16px;
+        padding:12px 18px
+    }
+
+    .streetview-header h2{
+        margin:0;
+        font:800 17px Manrope,sans-serif;
+        color:#282333
+    }
+
+    .streetview-header button{
+        width:36px;
+        height:36px;
+        border:0;
+        border-radius:50%;
+        background:#f4eff9;
+        color:#65408c;
+        font-size:24px;
+        line-height:1;
+        cursor:pointer
+    }
+
+    #streetViewFrame{
+        display:block;
+        width:100%;
+        height:min(72vh,720px);
+        min-height:300px;
+        border:0;
+        background:#eee
+    }
+
+    .streetview-note{
+        margin:0;
+        padding:10px 16px;
+        color:#77717f;
+        font-size:11px
+    }
+
+    .streetview-popup-button{
+        margin-top:5px;
+        padding:6px 9px;
+        border:0;
+        border-radius:6px;
+        background:#f4eff9;
+        color:#65408c;
+        font:600 12px "DM Sans",sans-serif;
+        cursor:pointer
+    }
+
+    body.streetview-open{
+        overflow:hidden
     }
     
     .map-link{
@@ -3050,21 +3145,27 @@ body{
     padding:15px 18px;
     font-size:17px
     }
-/*
 .hotline-town summary::-webkit-details-marker{
     display:none
 }
-*/
+
+.hotline-town summary::marker{
+    content:""
+}
 
 .hotline-town summary:after{
-    content:'⌄';
-    font-size:21px;
-    color:#e1c9f0;
+    content:"";
+    width:8px;
+    height:8px;
+    flex:0 0 8px;
+    border-right:2px solid #e1c9f0;
+    border-bottom:2px solid #e1c9f0;
+    transform:rotate(45deg);
     transition:transform .18s
 }
 
 .hotline-town[open] summary:after{
-    transform:rotate(180deg)
+    transform:rotate(225deg)
 }
 
 .hotline-town summary span{
