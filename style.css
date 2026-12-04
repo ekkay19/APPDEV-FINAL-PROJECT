@@ -3325,7 +3325,8 @@ body{
 /* --- MORE ---*/
 
 body.more-open{
-    overflow:hidden
+    overflow:hidden;
+    z-index:50000
 }
 
 .more-backdrop[hidden]{
@@ -3335,7 +3336,7 @@ body.more-open{
 .more-backdrop{
     position:fixed;
     inset:0;
-    z-index:45;
+    z-index:80;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -3346,7 +3347,7 @@ body.more-open{
 
 .more-panel{
     position:relative;
-    z-index: 5000;
+    z-index: 50000;
     width:min(100%,440px);
     padding:24px 23px 20px;
     background:var(--purple-main);
@@ -3484,7 +3485,8 @@ body.more-open{
 @media(max-width:700px){
     .more-panel{
         width:min(100%,390px);
-        padding:21px 19px 18px
+        padding:21px 19px 18px;
+        z-index:5000;
     }
     .more-panel h2{
         font-size:21px
