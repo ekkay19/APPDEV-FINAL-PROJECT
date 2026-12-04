@@ -1183,7 +1183,7 @@ $('#addTripDestinationForm')?.addEventListener('submit', e => {
     if (!select.value) return;
     if (addTripPlace(select.value)) {
         refresh();
-        toast('Added to your itinerary');
+        toast('Added to your itinerary/schedule');
     }
 });
 $('#tripBuilderForm')?.addEventListener('submit', e => {
