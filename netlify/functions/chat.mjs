@@ -263,7 +263,7 @@ DESTINATIONS:
 `;
 // ===============================================================
 
-const MODEL = "gemini-2.5-flash-lite";
+const MODEL = "gemini-3.5-flash-lite";
 
 const RULES = `You are a friendly travel assistant on a local tourism website.
 Help visitors find pages on the site and learn about the destinations.
