@@ -3346,6 +3346,7 @@ body.more-open{
 
 .more-panel{
     position:relative;
+    z-index: 500;
     width:min(100%,440px);
     padding:24px 23px 20px;
     background:var(--purple-main);
